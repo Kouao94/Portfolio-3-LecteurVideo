@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NiceVi - Custom Player</title>
+    <!-- Polices Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body class="theme-blue font-sans text-themeText h-screen w-screen relative overflow-hidden flex flex-col bg-themeBg transition-colors duration-500">
+    
+    <!-- Barre de navigation supérieure (Espacement propre) -->
+    <header id="top-bar" class="absolute top-0 w-full h-20 bg-gradient-to-b from-themeBg via-themeBg/80 to-transparent z-50 flex items-start pt-4 justify-between px-8 transition-transform duration-300">
+      <div class="flex items-center space-x-6">
+        <!-- Bouton de retour (Masqué initialement) -->
+        <button id="back-btn" title="Retour" class="hidden text-themeText hover:text-white bg-themePanel/60 hover:bg-themeAccent p-2.5 rounded-full backdrop-blur-md transition-all border border-white/10 group shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transform group-hover:-translate-x-1 transition-transform"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        </button>
+        
+        <!-- Identité de l'application -->
+        <div class="flex flex-col select-none">
+          <div class="font-bold text-xl tracking-widest text-themeAccent flex items-center gap-2.5 drop-shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="3" ry="3"></rect></svg>
+            <span>NiceVi</span>
+          </div>
+          <!-- Sous-signature discrète -->
+          <span class="text-[11px] text-themeTextSecondary tracking-[0.15em] ml-8 mt-0.5 font-medium opacity-80 uppercase">by Kouao Johnson</span>
+        </div>
+      </div>
+
+      <!-- Contrôles du thème et des paramètres -->
+      <div class="flex items-center space-x-4">
+        <!-- Bouton à bascule du thème bicolore -->
+        <button id="theme-btn" title="Changer de thème" class="relative flex items-center p-1 rounded-full bg-black/50 border border-white/10 shadow-[0_0_15px_rgba(0,0,0,0.3)] w-14 h-7 cursor-pointer hover:border-white/30 transition-all">
+            <!-- Indicateurs visuels d'arrière-plan -->
+            <div class="absolute inset-0 flex justify-between items-center px-1.5 pointer-events-none">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#3b82f6] opacity-40"></div>
+                <div class="w-3.5 h-3.5 rounded-full bg-[#9b111e] opacity-40"></div>
+            </div>
+            <!-- Curseur coulissant -->
+            <div id="theme-knob" class="w-5 h-5 rounded-full bg-[#3b82f6] shadow-lg transform translate-x-0 transition-all duration-300 z-10 border-[1.5px] border-white/80"></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Écran de démarrage (Vue de chargement) -->
+    <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center z-40 bg-themeBg">
+       <div class="p-12 rounded-[2rem] glass-panel text-center max-w-xl shadow-2xl flex flex-col items-center border border-themeAccent/20 transform hover:scale-[1.01] transition-transform duration-300">
+         <div class="p-5 rounded-3xl bg-themeAccent/15 mb-8 text-themeAccent shadow-[0_0_40px_rgba(var(--color-accent),0.3)]">
+           <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+         </div>
+         <h2 class="text-4xl font-extrabold mb-4 drop-shadow-xl tracking-tight text-white">Importez votre Vidéo</h2>
+         <p class="text-themeTextSecondary mb-10 text-base leading-relaxed px-8">Profitez d'une expérience de visionnage immersive avec NiceVi. Sélectionnez un fichier standard `.mp4` ou `.webm` pour démarrer.</p>
+         
+         <label for="video-upload" class="cursor-pointer bg-themeAccent hover:bg-themeAccentHover text-white px-10 py-4 rounded-full font-bold text-lg transition-all shadow-[0_0_25px_rgba(0,0,0,0.6)] hover:shadow-themeAccent/50 active:scale-95 flex gap-3 items-center group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:-translate-y-0.5 transition-transform"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            Parcourir
+         </label>
+         <input type="file" id="video-upload" accept="video/mp4,video/webm" class="hidden" />
+       </div>
+    </div>
+
+    <!-- Lecteur Vidéo Principal -->
+    <div id="video-container" class="flex-grow w-full h-full relative z-10 flex items-center justify-center bg-black cursor-pointer hidden group p-4 sm:pt-20 sm:pb-28 transition-all duration-500">
+      
+      <!-- Élément Vidéo -->
+      <video id="source-video" class="max-w-full max-h-full w-auto h-auto object-contain outline-none rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.8)] border border-white/5 transition-all duration-500" playsinline>
+        <source id="video-source-element" src="" type="video/mp4">
+      </video>
+      
+      <!-- Animations Centrales (Lecture/Pause) -->
+      <div id="center-play-anim" class="absolute pointer-events-none opacity-0 scale-50 transition-all duration-300 ease-out bg-themeAccent/80 p-5 rounded-full backdrop-blur-md text-white shadow-[0_0_40px_rgba(0,0,0,0.5)] z-20">
+        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      </div>
+      <div id="center-pause-anim" class="absolute pointer-events-none opacity-0 scale-50 transition-all duration-300 ease-out bg-themePanel/80 p-5 rounded-full backdrop-blur-md text-white shadow-[0_0_40px_rgba(0,0,0,0.5)] z-20">
+         <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+      </div>
+
+      <!-- Contrôles Inférieurs (Maintenus dans le conteneur parent pour rester visibles en Plein Écran) -->
+      <div id="controls-panel" class="absolute bottom-0 left-0 right-0 pt-16 pb-6 px-8 bg-gradient-to-t from-themeBg via-themeBg/90 to-transparent z-50 flex flex-col justify-end transform translate-y-full transition-transform duration-300 opacity-0 group-hover:opacity-100 cursor-default">
+        
+        <!-- Barre de Progression (Zone de clic améliorée) -->
+        <div id="progress-wrapper" class="w-full flex items-center h-5 group/progress mb-2 cursor-pointer relative">
+        <div class="absolute w-full h-1.5 bg-white/20 rounded-full overflow-hidden pointer-events-none group-hover/progress:h-2 transition-all">
+           <!-- Remplissage du Buffer -->
+           <div id="buffer-fill" class="absolute top-0 left-0 h-full bg-white/30 w-0 transition-all duration-300 pointer-events-none"></div>
+           <!-- Remplissage de la Progression -->
+           <div id="progress-fill" class="absolute top-0 left-0 h-full bg-themeAccent w-0 shadow-[0_0_10px_rgba(var(--color-accent),0.8)]"></div>
+        </div>
+        <input type="range" id="progress-bar" class="w-full relative z-20 opacity-0 cursor-pointer h-full" min="0" max="100" value="0" step="0.1">
+        
+        <!-- Infobulle temporelle de survol -->
+        <div id="time-tooltip" class="absolute -top-8 left-0 transform -translate-x-1/2 opacity-0 bg-themePanel shadow-lg text-white text-[11px] font-bold px-2 py-1 rounded border border-white/10 pointer-events-none transition-opacity duration-200 z-30">00:00</div>
+      </div>
+
+      <!-- Boutons de Contrôle -->
+      <div class="flex items-center justify-between mt-3">
+        
+        <!-- Contrôles du Côté Gauche -->
+        <div class="flex items-center space-x-6">
+          <button id="play-btn" class="w-12 h-12 rounded-full bg-themeAccent text-white hover:bg-themeAccentHover flex items-center justify-center transition-all shadow-[0_0_20px_rgba(0,0,0,0.5)] hover:scale-110 active:scale-95">
+            <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ml-1"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg id="pause-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          </button>
+
+          <!-- Volume -->
+          <div class="flex items-center space-x-3 w-32 group/vol">
+            <button id="mute-btn" class="text-white drop-shadow-md hover:text-themeAccent transition-colors">
+               <svg id="vol-high" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+               <svg id="vol-mute" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            </button>
+            <input type="range" id="volume-bar" min="0" max="1" step="0.05" value="1" class="w-full opacity-60 group-hover/vol:opacity-100 transition-opacity cursor-pointer">
+          </div>
+          
+          <!-- Minuteur -->
+          <div class="text-[13px] font-semibold text-white tracking-widest drop-shadow-md bg-black/40 px-3 py-1.5 rounded-md border border-white/10">
+            <span id="current-time">00:00</span> <span class="text-white/40 mx-0.5">/</span> <span id="total-time" class="text-themeTextSecondary">00:00</span>
+          </div>
+        </div>
+
+        <!-- Contrôles du Côté Droit -->
+        <div class="flex items-center space-x-4">
+          
+          <!-- Mode Image dans l'Image (PiP) -->
+          <button id="pip-btn" title="Mode Fenêtre (PiP)" class="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors drop-shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="12" y="11" width="7" height="5" rx="1" ry="1"></rect></svg>
+          </button>
+          
+          <!-- Mode Cinéma -->
+          <button id="theater-btn" title="Mode Cinéma" class="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors hover:scale-105 drop-shadow-md hidden sm:block">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2" ry="2"></rect><line x1="2" y1="7" x2="22" y2="7"></line><line x1="2" y1="19" x2="22" y2="19"></line></svg>
+          </button>
+
+          <!-- Paramètres (Menu Vitesse) -->
+          <div class="relative">
+              <button id="settings-btn" title="Paramètres" class="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-all hover:rotate-90 drop-shadow-md">
+                 <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="22" width="22" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </button>
+              <!-- Contenu du Menu des Paramètres -->
+              <div id="settings-menu" class="absolute bottom-12 right-0 bg-themePanel/95 backdrop-blur-md border border-white/10 rounded-xl shadow-[0_0_30px_rgba(0,0,0,0.6)] p-2 w-48 hidden flex-col transition-all z-50 origin-bottom-right">
+                 <div class="px-3 py-2 text-[10px] text-themeTextSecondary font-bold uppercase tracking-widest border-b border-white/10 mb-1 pointer-events-none">Vitesse de lecture</div>
+                 <button class="speed-opt hover:bg-themeAccent/20 text-white text-sm text-left px-4 py-2 rounded transition-colors" data-speed="0.5">Lent (0.5x)</button>
+                 <button class="speed-opt hover:bg-themeAccent/40 text-themeAccent bg-white/5 font-bold text-sm text-left px-4 py-2 rounded transition-colors" data-speed="1">Normal (1x)</button>
+                 <button class="speed-opt hover:bg-themeAccent/20 text-white text-sm text-left px-4 py-2 rounded transition-colors" data-speed="1.25">Rapide (1.25x)</button>
+                 <button class="speed-opt hover:bg-themeAccent/20 text-white text-sm text-left px-4 py-2 rounded transition-colors" data-speed="1.5">Très rapide (1.5x)</button>
+                 <button class="speed-opt hover:bg-themeAccent/20 text-white text-sm text-left px-4 py-2 rounded transition-colors" data-speed="2">Vitesse max (2x)</button>
+              </div>
+          </div>
+
+          <!-- Plein Écran -->
+          <button id="fullscreen-btn" title="Plein Écran" class="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-md transition-colors hover:scale-105 drop-shadow-md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Fin du wrapper vidéo -->
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
